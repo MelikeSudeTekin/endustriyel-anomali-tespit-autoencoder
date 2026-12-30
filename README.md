@@ -111,6 +111,42 @@ Giriş (6)
 | `reconstruction_output` | 64 | 6 | `linear` | `64 × 6 + 6` | 390 |
 | **TOPLAM** | — | — | — | **Matematiksel Toplam = `model.count_params()`** | **6.217** |
 
+### 4.1 Katman Tasarımı, Aktivasyonlar ve Model Hedefi
+- **Giriş ve Çıkış Nöron Sayısı (`6`):** Model yalnızca 6 sayısal sensör özelliğini alır ve aynı 6 sensör değerini yeniden oluşturur.
+- **Gizli Katman Aktivasyonları (`relu`):** Sensörler arasındaki doğrusal olmayan ilişkileri öğrenmek ve gradyan sönümlemesini önlemek için seçilmiştir.
+- **Çıkış Katmanı Aktivasyonu (`linear`):** `StandardScaler` ile ölçeklenen sensör değerleri negatif ve pozitif reel eksende sınırsız dağıldığı için `sigmoid` veya `softmax` yerine doğrusal (`linear`) aktivasyon kullanılmıştır.
+- **Model Hedefi ($Y = X$):** Autoencoder gözetimsiz öz-kodlama (*self-reconstruction*) yapar; sınıf etiketi tahmin etmek yerine normal çalışma verisini minimum yeniden oluşturma hatasıyla geri üretmeyi hedefler.
+
+### 4.2 Gerçek `model.summary()` Doğrulama Çıktısı
+
+```text
+Model: "Template_Autoencoder"
+┌─────────────────────────────────┬────────────────────────┬───────────────┐
+│ Layer (type)                    │ Output Shape           │       Param # │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ sensor_input (InputLayer)       │ (None, 6)              │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ encoder_dense_64 (Dense)        │ (None, 64)             │           448 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ encoder_dense_32 (Dense)        │ (None, 32)             │         2,080 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ encoder_dense_16 (Dense)        │ (None, 16)             │           528 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ bottleneck_dense_3 (Dense)      │ (None, 3)              │            51 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ decoder_dense_16 (Dense)        │ (None, 16)             │            64 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ decoder_dense_32 (Dense)        │ (None, 32)             │           544 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ decoder_dense_64 (Dense)        │ (None, 64)             │         2,112 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ reconstruction_output (Dense)   │ (None, 6)              │           390 │
+└─────────────────────────────────┴────────────────────────┴───────────────┘
+ Total params: 6,217 (24.29 KB)
+ Trainable params: 6,217 (24.29 KB)
+ Non-trainable params: 0 (0.00 B)
+```
+
 ---
 
 ## 5. Deney Sonuçları ve Görseller
@@ -119,11 +155,11 @@ Giriş (6)
 
 ### 5.1 Karşılaştırmalı Metrik Tablosu (`results.csv`)
 
-| Model | Kayıp Fonksiyonu | Val Ortak MSE | Eşik (P95) | Test Accuracy | Test Precision | Test Recall | Test F1-Score | Test MSE | Test MAE | Eğitim Süresi (sn) | Confusion Matrix (`TN / FP / FN / TP`) |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Model A (MSE)** | `MSE` | `0.009741` | `0.023079` | `0.9578` | `0.8876` | `1.0000` | `0.9404` | `3.138153` | `0.800939` | `2.317` | `281 / 19 / 0 / 150` |
-| **Model B (MAE)** | `MAE` | `0.017699` | `0.030926` | `0.9244` | `0.8152` | `1.0000` | `0.8982` | `3.366678` | `0.869044` | `2.296` | `266 / 34 / 0 / 150` |
-| **Model C (Huber, delta=1.0)** *(Seçilen)* | `Huber(delta=1.0)` | **`0.009724`** | `0.023347` | **`0.9578`** | **`0.8876`** | **`1.0000`** | **`0.9404`** | `3.125585` | `0.820637` | `2.428` | `281 / 19 / 0 / 150` |
+| Model | Kayıp Fonksiyonu | Son Eğitim Kaybı | Son Doğrulama Kaybı | Val Ortak MSE | Eşik (P95) | Test Accuracy | Test Precision | Test Recall | Test F1-Score | Test MSE | Test MAE | Eğitim Süresi (sn) | Confusion Matrix (`TN / FP / FN / TP`) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Model A (MSE)** | `MSE` | `0.009408` | `0.009741` | `0.009741` | `0.023079` | `0.9578` | `0.8876` | `1.0000` | `0.9404` | `3.138153` | `0.800939` | `2.317` | `281 / 19 / 0 / 150` |
+| **Model B (MAE)** | `MAE` | `0.089848` | `0.102486` | `0.017699` | `0.030926` | `0.9244` | `0.8152` | `1.0000` | `0.8982` | `3.366678` | `0.869044` | `2.296` | `266 / 34 / 0 / 150` |
+| **Model C (Huber, delta=1.0)** *(Seçilen)* | `Huber(delta=1.0)` | `0.004592` | `0.004862` | **`0.009724`** | `0.023347` | **`0.9578`** | **`0.8876`** | **`1.0000`** | **`0.9404`** | `3.125585` | `0.820637` | `2.428` | `281 / 19 / 0 / 150` |
 
 **Kayıp Fonksiyonlarının Başarıya Etkisinin Yorumu:**
 - **Model C (`Huber, delta=1.0`)** ve **Model A (`MSE`)**, normal verilerin yeniden oluşturulmasında **Model B (`MAE`)** modeline kıyasla belirgin şekilde daha düşük doğrulama hatasına (`~0.0097` vs `0.0177`) ulaşmış ve test kümesinde daha az yanlış alarm (`19 FP` vs `34 FP`) üreterek daha yüksek Precision (`0.8876` vs `0.8152`) ve F1-Score (`0.9404` vs `0.8982`) elde etmiştir.
