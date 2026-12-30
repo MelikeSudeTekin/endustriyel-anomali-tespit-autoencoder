@@ -1,0 +1,4 @@
+﻿Model,Model_Key,Loss_Function,Final_Train_Loss,Final_Val_Loss,Val_Common_MSE,Val_Common_MAE,Threshold_P95,Test_Accuracy,Test_Precision,Test_Recall,Test_F1_Score,Test_MSE,Test_MAE,Training_Time_Sec,TN,FP,FN,TP
+Model A (MSE),Model_A_MSE,MSE,0.009408,0.009741,0.009741,0.077528,0.023079,0.9578,0.8876,1.0,0.9404,3.138153,0.800939,2.317,281,19,0,150
+Model B (MAE),Model_B_MAE,MAE,0.089848,0.102486,0.017699,0.102486,0.030926,0.9244,0.8152,1.0,0.8982,3.366678,0.869044,2.296,266,34,0,150
+"Model C (Huber, delta=1.0)",Model_C_Huber,Huber(delta=1.0),0.004592,0.004862,0.009724,0.078443,0.023347,0.9578,0.8876,1.0,0.9404,3.125585,0.820637,2.428,281,19,0,150

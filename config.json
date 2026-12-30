@@ -1,0 +1,282 @@
+{
+  "project_name": "Endüstriyel Anomali Tespit Sistemi (Autoencoder)",
+  "seed": 42,
+  "best_model_key": "Model_C_Huber",
+  "best_model_name": "Model C (Huber, delta=1.0)",
+  "loss_function": "Huber(delta=1.0)",
+  "selection_criterion": "Lowest Validation Common Reconstruction Error (MSE)",
+  "validation_common_mse": 0.009723525494337082,
+  "threshold": 0.023347068578004837,
+  "threshold_percentile": 95,
+  "reconstruction_error_metric": "MSE (mean squared error per sample across 6 scaled features)",
+  "feature_columns": [
+    "Temperature",
+    "Vibration",
+    "Pressure",
+    "Motor_RPM",
+    "Current",
+    "Working_Hours"
+  ],
+  "excluded_columns": {
+    "Record_ID": "Her kaydı benzersiz tanımlayan kimlik numarasıdır; makine fiziği veya anomali davranışı hakkında genellenebilir bilgi taşımaz, ezberlemeye yol açar.",
+    "Machine_ID": "Makine kimlik etiketidir (kategorik tanımlayıcı); modelin belirli makinelere aşırı uyum (overfitting) sağlamasını önlemek ve sensör tabanlı genelleme yapmak için dışlanır.",
+    "Is_Anomaly": "Hedef/etiket sütunudur. Autoencoder gözetimsiz (unsupervised / semi-supervised) olarak yalnızca normal verilerden öğrenir; etiketlerin girdi olarak verilmesi veri sızıntısına (data leakage) yol açar. Yalnızca test aşamasında değerlendirme için kullanılır.",
+    "Maintenance_Note": "Serbest metin bakım notudur. Bu proje yalnızca 6 sayısal sensör ölçümünden yeniden oluşturma hatası öğrenen sayısal bir Autoencoder sistemidir; ayrıca bakım notları arıza sonradan fark edildiğinde yazıldığı için gerçek zamanlı sensör tespitinde sızıntı yaratır.",
+    "Archived_Task": "Fabrika arşivinden gelen görev/proje kayıtlarıdır ve çoğunlukla bu projeyle ilgisiz tuzak kayıtlar (A-102 NLP, A-104 devam takip UI, A-105 eski Softmax yapılandırması, A-106 satış tahmini, A-108 yemek menüsü) içerir; tamamen kapsam dışıdır."
+  },
+  "normal_ranges": {
+    "Temperature": [
+      35.0,
+      65.0
+    ],
+    "Vibration": [
+      0.1,
+      1.5
+    ],
+    "Pressure": [
+      2.0,
+      5.0
+    ],
+    "Motor_RPM": [
+      1000.0,
+      1800.0
+    ],
+    "Current": [
+      5.0,
+      15.0
+    ],
+    "Working_Hours": [
+      1.0,
+      24.0
+    ]
+  },
+  "scaler_type": "StandardScaler",
+  "architecture": {
+    "input_dim": 6,
+    "encoder_layers": [
+      64,
+      32,
+      16
+    ],
+    "bottleneck_dim": 3,
+    "decoder_layers": [
+      16,
+      32,
+      64
+    ],
+    "output_dim": 6,
+    "hidden_activation": "relu",
+    "output_activation": "linear",
+    "total_parameters": 6217
+  },
+  "hyperparameters": {
+    "optimizer": "Adam",
+    "learning_rate": 0.001,
+    "epochs": 20,
+    "batch_size": 32,
+    "huber_delta": 1.0,
+    "train_samples": 1050,
+    "val_samples": 150,
+    "test_samples": 450,
+    "steps_per_epoch": 33,
+    "iterations_per_model": 660,
+    "total_iterations_three_models": 1980
+  },
+  "model_files": {
+    "model_path": "anomaly_model.keras",
+    "scaler_path": "scaler.pkl",
+    "results_path": "results.csv",
+    "dataset_path": "factory_dataset.csv"
+  },
+  "verification_samples": {
+    "description": "Kaydetme öncesi (pre-save) referans girdi ve tahminler; predict.py içinde np.allclose ile doğrulanır.",
+    "raw_inputs": [
+      [
+        53.880001068115234,
+        1.2230000495910645,
+        4.553999900817871,
+        1736.699951171875,
+        13.020000457763672,
+        2.359999895095825
+      ],
+      [
+        56.06999969482422,
+        1.215000033378601,
+        4.47599983215332,
+        1679.4000244140625,
+        13.229999542236328,
+        10.5600004196167
+      ],
+      [
+        51.790000915527344,
+        0.9020000100135803,
+        3.821000099182129,
+        1491.9000244140625,
+        10.199999809265137,
+        10.779999732971191
+      ],
+      [
+        52.77000045776367,
+        0.4860000014305115,
+        2.8499999046325684,
+        1065.9000244140625,
+        11.010000228881836,
+        10.039999961853027
+      ],
+      [
+        50.560001373291016,
+        1.1109999418258667,
+        4.414999961853027,
+        1749.699951171875,
+        11.5,
+        6.25
+      ],
+      [
+        68.8499984741211,
+        3.4079999923706055,
+        3.759999990463257,
+        1532.699951171875,
+        16.459999084472656,
+        15.34000015258789
+      ],
+      [
+        73.97000122070312,
+        1.3539999723434448,
+        8.239999771118164,
+        2451.89990234375,
+        8.279999732971191,
+        8.289999961853027
+      ],
+      [
+        103.41000366210938,
+        1.7890000343322754,
+        3.115999937057495,
+        1815.800048828125,
+        21.889999389648438,
+        13.920000076293945
+      ],
+      [
+        50.7599983215332,
+        0.9810000061988831,
+        6.682000160217285,
+        2538.800048828125,
+        13.550000190734863,
+        19.93000030517578
+      ],
+      [
+        50.90999984741211,
+        0.6100000143051147,
+        8.46500015258789,
+        2407.199951171875,
+        7.570000171661377,
+        5.190000057220459
+      ]
+    ],
+    "true_labels": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "pre_save_predictions": [
+      [
+        0.8104010224342346,
+        1.599463701248169,
+        1.8084266185760498,
+        1.527004599571228,
+        1.625121831893921,
+        -1.4527332782745361
+      ],
+      [
+        1.3162167072296143,
+        1.6443188190460205,
+        1.5990499258041382,
+        1.3181039094924927,
+        1.6176191568374634,
+        -0.37064528465270996
+      ],
+      [
+        0.24123457074165344,
+        0.45684659481048584,
+        0.4392435848712921,
+        0.4399251639842987,
+        0.2666698098182678,
+        -0.08874805271625519
+      ],
+      [
+        0.43068575859069824,
+        -1.065049409866333,
+        -1.1012550592422485,
+        -1.4719340801239014,
+        0.5626052618026733,
+        -0.4251372218132019
+      ],
+      [
+        0.18419674038887024,
+        1.332366943359375,
+        1.5287338495254517,
+        1.5378289222717285,
+        0.7299795150756836,
+        -0.9841623306274414
+      ],
+      [
+        4.402679920196533,
+        4.922591686248779,
+        4.491528511047363,
+        3.9912543296813965,
+        3.6581456661224365,
+        2.7759294509887695
+      ],
+      [
+        2.071098566055298,
+        4.2769927978515625,
+        4.390740871429443,
+        4.273816108703613,
+        2.64736270904541,
+        -0.36280953884124756
+      ],
+      [
+        4.860621452331543,
+        2.644436836242676,
+        2.1547884941101074,
+        0.7973278760910034,
+        4.554948329925537,
+        1.3959908485412598
+      ],
+      [
+        0.25114428997039795,
+        3.4659509658813477,
+        3.732893466949463,
+        4.258574485778809,
+        0.5259595513343811,
+        -0.06394222378730774
+      ],
+      [
+        -1.6824814081192017,
+        3.1673760414123535,
+        3.917332887649536,
+        4.916325092315674,
+        -0.873137891292572,
+        -1.4111958742141724
+      ]
+    ],
+    "pre_save_errors": [
+      0.007474420126527548,
+      0.004611775279045105,
+      0.011827178299427032,
+      0.010427151806652546,
+      0.007283652201294899,
+      10.152871131896973,
+      5.667356491088867,
+      7.426846981048584,
+      2.289306402206421,
+      5.766292095184326
+    ]
+  }
+}
